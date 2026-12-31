@@ -78,6 +78,9 @@ svg .sm{font-size:16px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif}sv
 .row{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;margin:0 0 8px}.row .seg{margin:0;gap:6px;flex-wrap:nowrap}.row .seg button{min-height:46px;min-width:0;padding:2px 4px;font-size:.98rem;line-height:1.15}
 .cmp{width:100%;border-collapse:collapse;background:#fff;margin:0 0 14px;font-size:1rem;line-height:1.35}.cmp th,.cmp td{border:1.5px solid var(--line);padding:8px;text-align:left;vertical-align:top}.cmp thead th{background:var(--ink);color:#fff}
 .dots.d7{grid-template-columns:repeat(7,1fr)}
+.eq{padding:0 0 8px;overflow:hidden}.eq .nm{display:block;background:var(--ink);color:#fff;font:700 1.05rem/1.3 "Atkinson Hyperlegible",Verdana,sans-serif;padding:7px 8px;margin-bottom:7px}.eq .wd{display:block;font:1rem/1.35 "Atkinson Hyperlegible",Verdana,sans-serif;padding:2px 10px 0}
+.sym{list-style:none;margin:0 0 16px;padding:0;background:#fff;border:2px solid var(--line);border-radius:10px}.sym li{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;padding:5px 12px}.sym li+li{border-top:1px solid var(--grid)}.sym .m{font-size:1.3rem}
+svg .xs{font-size:13px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
 </style>
 </head>
 <body>
@@ -113,6 +116,8 @@ const FB='<div class="fb" id="fb" role="status"></div>',FIND='<h2>Things to disc
 const wipe=L=>$('#wipe').onclick=()=>{L.forEach(x=>delete found[x[0]]);try{localStorage.setItem(KEY,JSON.stringify(found))}catch(e){}list(L)};
 const press=(id,on)=>$(id).setAttribute('aria-pressed',!!on);
 
+const sb=(a,b)=>`<i>${a}</i>${b?`<sub>${b}</sub>`:''}`,card=(n,f,w='',z=1.35)=>`<div class="eq m" style="font-size:${z}rem"><b class="nm">${n}</b>${f}<span class="wd">${w}</span></div>`;
+const sym=L=>`<h2>What the symbols mean</h2><ul class="sym">${L.map(([s,n,c])=>`<li><span class="m" style="color:${c||'inherit'}">${s}</span><span>${n}</span></li>`).join('')}</ul>`;
 const COL={T:'#1c9a50',g:'#2f55e0',e:'#d6336c',F:'#7a45c9',f:'#e07b00'},CP='#0a7a3c',CN='#c81e1e',CZ='#5b3fc4';
 const tsp=(a,b='')=>`<tspan class="it">${a}</tspan>${b?`<tspan dy="5" font-size="14">${b}</tspan>`:''}`;
 function arrow(x,y,ux,uy,L,c,w=6){const X=x+ux*L,Y=y+uy*L,h=Math.min(16,L*.6),px=-uy,py=ux;return `<path d="M${x} ${y}L${X-ux*h*.8} ${Y-uy*h*.8}" stroke="${c}" stroke-width="${w}"/><path d="M${X} ${Y}L${X-ux*h+px*h*.55} ${Y-uy*h+py*h*.55}L${X-ux*h-px*h*.55} ${Y-uy*h-py*h*.55}Z" fill="${c}"/>`}
@@ -124,9 +129,9 @@ const sky=(c='#e4f1fb',g='#cfd9e6',y=236)=>`<rect width="400" height="300" fill=
 
 const rect=(x,y,w,h,c,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${c}" ${o}/>`;
 const coil=(x0,y0,x1,y1,n=8,r=9,c='#d6336c')=>{const L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L;let z=`M${x0} ${y0}`;for(let i=0;i<n*2;i++){const q=L*(i+.5)/(n*2),k=i%2?r:-r;z+=`L${x0+ux*q-uy*k} ${y0+uy*q+ux*k}`}return `<path d="${z}L${x1} ${y1}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`};
-const ubar=(v,y,name)=>{const w=lim(v,-1,1)*150;return rect(42,y,316,28,'#fff',`rx="8" ${PEN}`)+rect(w<0?200+w:200,y+4,Math.abs(w),20,w<0?CN:CP)+`<path d="M200 ${y-5}V${y+33}" stroke="#14213d" stroke-width="3"/>`+(Math.abs(w)<2.5?`<circle cx="200" cy="${y+14}" r="7" fill="${CZ}"/>`:'')+txt(20,y+14,'−')+txt(380,y+14,'+')+txt(w>1?121:279,y+14,name)};
+const ubar=(v,y,name)=>{const w=lim(v,-1,1)*150;return rect(42,y,316,28,'#fff',`rx="8" ${PEN}`)+rect(w<0?200+w:200,y+4,Math.abs(w),20,w<0?CN:CP)+`<path d="M200 ${y-5}V${y+33}" stroke="#14213d" stroke-width="3"/>`+(Math.abs(w)<2.5?`<circle cx="200" cy="${y+14}" r="7" fill="${CZ}"/>`:'')+txt(20,y+14,'−')+txt(380,y+14,'+')+txt(w>1?121:279,y+14,name,'sm')};
 const face=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${PEN}/><circle cx="${x-r*.35}" cy="${y-r*.15}" r="2.4"/><circle cx="${x+r*.35}" cy="${y-r*.15}" r="2.4"/><path d="M${x-r*.35} ${y+r*.3}q${r*.35} ${r*.35} ${r*.7} 0" fill="none" stroke="#14213d" stroke-width="2"/>`;
-VH=338;label='A box sliding from 1 to 2 with a chart of its kinetic energy and the work of each force';
+VH=354;label='A box sliding from 1 to 2 with a chart of its kinetic energy and the work of each force';
 const O={v:1,F:0,f:0,g:0,e:0};
 const ROW=[['v','Start speed',[[0,'At rest'],[1,'Slow'],[2,'Fast']]],['F','Push <i>F</i>',[[-1,'Back'],[0,'None'],[1,'Forward']]],['g','Slope',[[-1,'Up'],[0,'Flat'],[1,'Down']]],['f','Floor',[[0,'Smooth'],[-1,'Rough']]],['e','Spring',[[1,'At start'],[0,'None'],[-1,'At end']]]];
 const DE=[
@@ -152,12 +157,13 @@ function finish(){
 function say(){
  const a=T1(),b=Tn(1),t=['g','F','f','e'].filter(k=>O[k]);
  const N={g:'<i>U</i><sub>w</sub>',F:'<i>U</i><sub>F</sub>',f:'<i>U</i><sub>f</sub>',e:'<i>U</i><sub>s</sub>'};
+ const WD={g:'work of weight',F:'work of push',f:'work of friction',e:'work of spring'};$('#wd').innerHTML=`<b>This run:</b> kinetic energy at 1 ${t.map(k=>`+ <b style="color:${COL[k]}">${WD[k]}</b>`).join(' ')||'+ 0'} = kinetic energy at 2`;
  $('#eq').innerHTML=`<i>T</i><sub>1</sub> ${t.map(k=>`+ <span style="color:${COL[k]}">${N[k]}</span>`).join(' ')||'+ 0'} = <i>T</i><sub>2</sub>`;
  $('#say').innerHTML=!over?'The box is on the way. Watch the bars grow and shrink.':over==='still'?'<b>The box never starts.</b> It is at rest, and no total positive work is done on it.':over==='stop'?'<b class="neg">The box stops before 2.</b> Negative work took all its kinetic energy.':Math.abs(a-b)<.01?`<b>Same speed at 1 and 2.</b> The total work is zero${t.length?'. The bars cancel':''}.`:b>a?'<b class="pos">Faster at 2.</b> The total work is positive.':'<b class="neg">Slower at 2.</b> The total work is negative.'}
 function drawAll(){
  const Y=x=>134-(x-200)*.21*-O.g,X=88+224*s,a=Math.atan(.21*O.g),dg=a*57.3,nx=Math.sin(a),ny=-Math.cos(a),tx=Math.cos(a),ty=Math.sin(a);
  const at=(x,h)=>[x+nx*h,Y(x)+ny*h],[bx,by]=at(X,19);
- let g=rect(0,0,400,338,'#fff')+rect(0,0,400,182,'#e4f1fb')+`<path d="M0 ${Y(0)}L400 ${Y(400)}V182H0Z" fill="#cfd9e6"/><path d="M0 ${Y(0)}L400 ${Y(400)}" stroke="#14213d" stroke-width="3"/>`;
+ let g=rect(0,0,400,354,'#fff')+rect(0,0,400,182,'#e4f1fb')+`<path d="M0 ${Y(0)}L400 ${Y(400)}V182H0Z" fill="#cfd9e6"/><path d="M0 ${Y(0)}L400 ${Y(400)}" stroke="#14213d" stroke-width="3"/>`;
  if(O.f)g+=`<path d="${Array.from({length:24},(_,i)=>`M${i*17+4} ${Y(i*17+4)+3}l7 9`).join('')}" stroke="${COL.f}" stroke-width="3"/>`;
  [[88,'1'],[312,'2']].forEach(([x,n])=>g+=`<path d="M${x} ${Y(x)}V${Y(x)-84}" stroke="#8f9bb0" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${x}" cy="${Y(x)-94}" r="13" fill="#14213d"/>`+`<text x="${x}" y="${Y(x)-94}" class="sm wh" text-anchor="middle" dominant-baseline="central">${n}</text>`);
  if(O.e>0){const w=at(28,15),e=at(Math.min(X,88+224*Q)-22,15);g+=coil(...w,...e,7,9)+`<path d="M${at(28,0).join(' ')}L${at(28,34).join(' ')}" stroke="#14213d" stroke-width="7"/>`}
@@ -170,13 +176,13 @@ function drawAll(){
  if(O.f){const p=at(X-21,3);g+=arrow(p[0],p[1],-tx,-ty,34,COL.f,5)+txt(p[0]-tx*48,p[1]-ty*48+4,tsp('F','f'))}
  // chart: start with T1, add or take the work of each force, end with T2
  const by0=310,k=7.6,W=52,x0=16,step=63,w=work(s),C=['g','F','f','e'],NM={g:['U','w'],F:['U','F'],f:['U','f'],e:['U','s']};let lv=T1();
- g+=`<path d="M8 ${by0}H392" stroke="#14213d" stroke-width="2"/>`+rect(x0,by0-lv*k,W,lv*k,COL.T)+txt(x0+W/2,by0+15,tsp('T','1'));
+ g+=`<path d="M8 ${by0}H392" stroke="#14213d" stroke-width="2"/>`+rect(x0,by0-lv*k,W,lv*k,COL.T)+txt(x0+W/2,by0+13,tsp('T','1'))+txt(x0+W/2,by0+33,'kinetic','xs');
  C.forEach((c,i)=>{const x=x0+step*(i+1),n=lv+w[c];g+=`<path d="M${x-step+W} ${by0-lv*k}H${x+W}" stroke="#14213d" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   if(O[c])g+=rect(x,by0-Math.max(lv,n)*k,W,Math.abs(w[c])*k,COL[c])+(Math.abs(w[c])*k>13?`<text x="${x+W/2}" y="${by0-(lv+n)/2*k}" class="wh" text-anchor="middle" dominant-baseline="central">${w[c]>0?'+':'−'}</text>`:'');else g+=txt(x+W/2,by0-lv*k-11,'0','sm');
-  g+=txt(x+W/2,by0+15,tsp(...NM[c]));lv=n});
- const x=x0+step*5;g+=`<path d="M${x-step+W} ${by0-lv*k}H${x+W}" stroke="#14213d" stroke-width="1.5" stroke-dasharray="3 3"/>`+rect(x,by0-Math.max(0,lv)*k,W,Math.max(0,lv)*k,COL.T)+txt(x+W/2,by0+15,over==='end'?tsp('T','2'):tsp('T')+' now');
+  g+=txt(x+W/2,by0+13,tsp(...NM[c]))+txt(x+W/2,by0+33,{g:'weight',F:'push',f:'friction',e:'spring'}[c],'xs');lv=n});
+ const x=x0+step*5;g+=`<path d="M${x-step+W} ${by0-lv*k}H${x+W}" stroke="#14213d" stroke-width="1.5" stroke-dasharray="3 3"/>`+rect(x,by0-Math.max(0,lv)*k,W,Math.max(0,lv)*k,COL.T)+txt(x+W/2,by0+13,over==='end'?tsp('T','2'):tsp('T')+' now')+txt(x+W/2,by0+33,'kinetic','xs');
  show(g)}
-$('#panel').innerHTML=`<p class="lead"><b>Choose the forces and watch the box go from 1 to 2.</b> Work adds to its kinetic energy or takes it away.</p><div class="eq m" id="eq" style="font-size:1.4rem"></div><p class="say" id="say"></p>${FB}${ROW.map(([k,l,b])=>`<div class="row"><b>${l}</b><div class="seg">${b.map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}<button class="btn wide" id="re" style="background:var(--ink);color:#fff;font-weight:700">Run it again</button>${FIND}`;
+$('#panel').innerHTML=`<p class="lead"><b>Choose the forces and watch the box go from 1 to 2.</b> Work adds to its kinetic energy or takes it away.</p>${ROW.map(([k,l,b])=>`<div class="row"><b>${l}</b><div class="seg">${b.map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}<button class="btn wide" id="re" style="background:var(--ink);color:#fff;font-weight:700">Run it again</button>${card('Principle of Work and Energy','<i>T</i><sub>1</sub> + Σ<i>U</i><sub>1→2</sub> = <i>T</i><sub>2</sub>','Kinetic energy at 1 + total work done = kinetic energy at 2',1.5)}<p style="margin:0 0 4px"><span class="m" id="eq"></span></p><p id="wd" style="font-size:1rem"></p><p class="say" id="say"></p>${FB}${FIND}${sym([[sb('T','1'),'Kinetic energy at the start, position 1',COL.T],[sb('T','2'),'Kinetic energy at the end, position 2',COL.T],['Σ<i>U</i><sub>1→2</sub>','Total work done from 1 to 2'],[sb('U','w'),'Work done by the weight <i>W</i>',COL.g],[sb('U','F'),'Work done by the push <i>F</i>',COL.F],[sb('U','f'),'Work done by the friction <i>F</i><sub>f</sub>',COL.f],[sb('U','s'),'Work done by the spring',COL.e],[sb('N'),'Normal force. It does zero work here.']])}`;
 const ui=()=>$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',O[b.dataset.k]===+b.dataset.v));
 $$('[data-k]').forEach(b=>b.onclick=()=>{O[b.dataset.k]=+b.dataset.v;ui();again()});$('#re').onclick=again;
 tick=dt=>{step(dt);drawAll()};ui();again();list(DE);wipe(DE);requestAnimationFrame(frame);
